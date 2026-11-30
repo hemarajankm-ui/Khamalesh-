@@ -81,7 +81,7 @@ voiceBox.innerHTML = `
   <button type="button" id="voiceMic">🎙️ Speak / பேசவும்</button>
   <button type="button" class="secondary" id="voiceSpeak">🔊 Read Answer / பதிலைக் கேட்க</button>
   <p id="voiceStatus" class="status"></p>
-`;
+`$("assistant").appendChild(voiceBox);
 $("askFarm").insertAdjacentElement("afterend", voiceBox);
 
 $("voiceMic").onclick = () => {
