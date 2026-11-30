@@ -74,4 +74,49 @@ let en=false;$("languageBtn").onclick=()=>{en=!en;document.documentElement.lang=
 function photo(input,wrap,img,remove){$(input).onchange=()=>{let f=$(input).files[0];if(!f)return;if(!f.type.startsWith("image/")||f.size>8*1024*1024){alert("8 MB-க்கு குறைவான படத்தைத் தேர்ந்தெடுக்கவும்.");$(input).value="";return}let r=new FileReader();r.onload=()=>{$(img).src=r.result;$(wrap).classList.remove("hidden")};r.readAsDataURL(f)};$(remove).onclick=()=>{$(input).value="";$(img).removeAttribute("src");$(wrap).classList.add("hidden")}}
 [["cropPhoto","cropPhotoWrap","cropPhotoPreview","removeCropPhoto"],["soilPhoto","soilPhotoWrap","soilPhotoPreview","removeSoilPhoto"],["diseasePhoto","diseasePhotoWrap","diseasePhotoPreview","removeDiseasePhoto"],["plantPhoto","plantPhotoWrap","plantPhotoPreview","removePlantPhoto"]].forEach(x=>photo(...x));
 update();renderServices();if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+  // Tamil and English Voice Assistant
+const voiceBox = document.createElement("div");
+voiceBox.className = "actions";
+voiceBox.innerHTML = `
+  <button type="button" id="voiceMic">🎙️ Speak / பேசவும்</button>
+  <button type="button" class="secondary" id="voiceSpeak">🔊 Read Answer / பதிலைக் கேட்க</button>
+  <p id="voiceStatus" class="status"></p>
+`;
+$("askFarm").insertAdjacentElement("afterend", voiceBox);
+
+$("voiceMic").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    $("voiceStatus").textContent = "Voice input is not supported in this browser.";
+    return;
+  }
+
+  const rec = new SR();
+  rec.lang = document.documentElement.lang === "en" ? "en-IN" : "ta-IN";
+  rec.onresult = e => {
+    $("farmQuestion").value = e.results[0][0].transcript;
+    $("voiceStatus").textContent = "Question received!";
+  };
+  rec.onerror = () => {
+    $("voiceStatus").textContent = "Please allow microphone access and try again.";
+  };
+  $("voiceStatus").textContent = "Listening...";
+  rec.start();
+};
+
+$("voiceSpeak").onclick = () => {
+  const answer = $("farmAnswer").innerText.trim();
+  if (!answer) {
+    $("voiceStatus").textContent = "Please get an answer first.";
+    return;
+  }
+  if (!("speechSynthesis" in window)) {
+    $("voiceStatus").textContent = "Voice output is not supported.";
+    return;
+  }
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(answer);
+  voice.lang = /[\u0B80-\u0BFF]/.test(answer) ? "ta-IN" : "en-IN";
+  speechSynthesis.speak(voice);
+};
 </script></body></html>
