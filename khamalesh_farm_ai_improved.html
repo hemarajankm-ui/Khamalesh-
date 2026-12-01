@@ -81,16 +81,14 @@ voiceBox.innerHTML = `
   <button type="button" id="voiceMic">🎙️ Speak / பேசவும்</button>
   <button type="button" class="secondary" id="voiceSpeak">🔊 Read Answer / பதிலைக் கேட்க</button>
   <p id="voiceStatus" class="status"></p>
-`$("assistant").appendChild(voiceBox);
+$("assistant").appendChild(voiceBox);
 $("askFarm").insertAdjacentElement("afterend", voiceBox);
-
 $("voiceMic").onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
     $("voiceStatus").textContent = "Voice input is not supported in this browser.";
     return;
   }
-
   const rec = new SR();
   rec.lang = document.documentElement.lang === "en" ? "en-IN" : "ta-IN";
   rec.onresult = e => {
@@ -103,7 +101,6 @@ $("voiceMic").onclick = () => {
   $("voiceStatus").textContent = "Listening...";
   rec.start();
 };
-
 $("voiceSpeak").onclick = () => {
   const answer = $("farmAnswer").innerText.trim();
   if (!answer) {
